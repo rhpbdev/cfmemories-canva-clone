@@ -13,6 +13,12 @@ export const useAutoResize = ({ canvas, container }: UseAutoResizeProps) => {
     const width = container.offsetWidth;
     const height = container.offsetHeight;
 
+    // 0. Bail on a zero-size container (hidden tab, collapsed panel, certain mount
+    // orderings). A 0 destination makes findScaleToFit return 0 → zoom 0 → a singular
+    // viewport transform that blanks the canvas and risks NaN/Infinity downstream.
+    // The ResizeObserver fires again with real dimensions once it's visible.
+    if (width === 0 || height === 0) return;
+
     // 1. Update canvas dimensions safely
     canvas.setDimensions({ width, height });
 
@@ -69,19 +75,31 @@ export const useAutoResize = ({ canvas, container }: UseAutoResizeProps) => {
 
   useEffect(() => {
     let resizeObserver: ResizeObserver | null = null;
+    let frame = 0;
 
     if (canvas && container) {
       resizeObserver = new ResizeObserver(() => {
-        autoZoom();
+        // Coalesce resize bursts into one zoom per frame. This also avoids the
+        // "ResizeObserver loop completed with undelivered notifications" warning that
+        // setDimensions can trigger by resizing the observed container's child canvas.
+        if (frame) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          autoZoom();
+        });
       });
 
       resizeObserver.observe(container);
     }
 
     return () => {
+      if (frame) cancelAnimationFrame(frame);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }
     };
   }, [canvas, container, autoZoom]);
+
+  // Exposed so the editor can re-fit imperatively (fit-to-screen, post-loadFromJSON,
+  // page-size change). Initial fit still comes from the observer's first callback.
+  return { autoZoom };
 };

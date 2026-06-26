@@ -30,6 +30,7 @@ import { useAligningGuidelines } from "./use-aligning-guidelines";
 // 1. Build the editor object that will contain all the methods for manipulating the canvas. This object will be created once and memoized, so it doesn't cause unnecessary re-renders. Takes inspiration from the Fabric.js canvas API (fabric-react package / react-canvas).
 const buildEditor = ({
   canvas,
+  autoZoom,
   fillColor,
   strokeColor,
   strokeWidth,
@@ -69,6 +70,21 @@ const buildEditor = ({
   };
 
   return {
+    autoZoom: () => {
+      autoZoom();
+    },
+    zoomIn: () => {
+      let zoomRatio = canvas.getZoom();
+      zoomRatio += 0.05;
+      const center = canvas.getCenterPoint();
+      canvas.zoomToPoint(center, zoomRatio > 1 ? 1 : zoomRatio);
+    },
+    zoomOut: () => {
+      let zoomRatio = canvas.getZoom();
+      zoomRatio -= 0.05;
+      const center = canvas.getCenterPoint();
+      canvas.zoomToPoint(center, zoomRatio < 0.2 ? 0.2 : zoomRatio);
+    },
     getActiveFillColor: () => {
       const selectedObject = selectedObjects[0];
 
@@ -222,7 +238,7 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
   const [strokeColor, setStrokeColor] = useState<string>(STROKE_COLOR);
   const [strokeWidth, setStrokeWidth] = useState<number>(STROKE_WIDTH);
 
-  useAutoResize({
+  const { autoZoom } = useAutoResize({
     canvas,
     container,
   });
@@ -243,6 +259,7 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
 
     return buildEditor({
       canvas,
+      autoZoom,
       fillColor,
       strokeColor,
       strokeWidth,
@@ -251,7 +268,7 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
       setStrokeColor,
       setStrokeWidth,
     });
-  }, [canvas, fillColor, strokeColor, strokeWidth, selectedObjects]);
+  }, [canvas, autoZoom, fillColor, strokeColor, strokeWidth, selectedObjects]);
 
   const init = useCallback(
     ({

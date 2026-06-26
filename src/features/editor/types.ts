@@ -89,6 +89,7 @@ export interface EditorHookProps {
 
 export type BuildEditorProps = {
   canvas: Canvas;
+  autoZoom: () => void;
   fillColor: string;
   strokeColor: string;
   strokeWidth: number;
@@ -100,6 +101,9 @@ export type BuildEditorProps = {
 
 export interface Editor {
   canvas: Canvas;
+  autoZoom: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
   fillColor: string;
   strokeColor: string;
   strokeWidth: number;
