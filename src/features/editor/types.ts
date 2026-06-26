@@ -1,47 +1,47 @@
-import { Canvas, FabricObject } from 'fabric';
+import { Canvas, FabricObject } from "fabric";
 
 export const selectionDependentTools = [
-  'fill',
-  'font',
-  'filter',
-  'opacity',
-  'remove-bg',
-  'stroke-color',
-  'stroke-width',
+  "fill",
+  "font",
+  "filter",
+  "opacity",
+  "remove-bg",
+  "stroke-color",
+  "stroke-width",
 ];
 
 export type ActiveTool =
-  | 'select'
-  | 'shapes'
-  | 'elements'
-  | 'text'
-  | 'images'
-  | 'draw'
-  | 'fill'
-  | 'stroke-color'
-  | 'stroke-width'
-  | 'font'
-  | 'opacity'
-  | 'filter'
-  | 'settings'
-  | 'ai'
-  | 'remove-bg'
-  | 'templates';
+  | "select"
+  | "shapes"
+  | "elements"
+  | "text"
+  | "images"
+  | "draw"
+  | "fill"
+  | "stroke-color"
+  | "stroke-width"
+  | "font"
+  | "opacity"
+  | "filter"
+  | "settings"
+  | "ai"
+  | "remove-bg"
+  | "templates";
 
 export const COLORS = [
-  { name: 'Black', value: 'rgba(0,0,0,1)' },
-  { name: 'White', value: 'rgba(255,255,255,1)' },
-  { name: 'Red', value: 'rgba(255,0,0,1)' },
-  { name: 'Green', value: 'rgba(0,255,0,1)' },
-  { name: 'Blue', value: 'rgba(0,0,255,1)' },
-  { name: 'Yellow', value: 'rgba(255,255,0,1)' },
-  { name: 'Cyan', value: 'rgba(0,255,255,1)' },
-  { name: 'Magenta', value: 'rgba(255,0,255,1)' },
-  { name: 'Transparent', value: 'rgba(0,0,0,0)' },
+  { name: "Black", value: "rgba(0,0,0,1)" },
+  { name: "White", value: "rgba(255,255,255,1)" },
+  { name: "Red", value: "rgba(255,0,0,1)" },
+  { name: "Green", value: "rgba(0,255,0,1)" },
+  { name: "Blue", value: "rgba(0,0,255,1)" },
+  { name: "Yellow", value: "rgba(255,255,0,1)" },
+  { name: "Cyan", value: "rgba(0,255,255,1)" },
+  { name: "Magenta", value: "rgba(255,0,255,1)" },
+  { name: "Transparent", value: "rgba(0,0,0,0)" },
 ];
 
-export const FILL_COLOR = 'rgba(0,0,0,1)';
-export const STROKE_COLOR = 'rgba(0,0,0,1)';
+export const FILL_COLOR = "rgba(0,0,0,1)";
+export const STROKE_COLOR = "rgba(0,0,0,1)";
 export const STROKE_WIDTH = 2;
 
 export const CIRCLE_OPTIONS = {
@@ -114,10 +114,11 @@ export interface Editor {
   changeStrokeColor: (value: string) => void;
   changeStrokeWidth: (value: number) => void;
   getActiveFillColor: () => string;
+  getActiveStrokeColor: () => string;
 }
 
 // 1. TypeScript Module Augmentation (Prevents IDE compilation errors) to extend Fabric.js interfaces
-declare module 'fabric' {
+declare module "fabric" {
   // Adds types to the runtime instances and constructor configuration
   interface FabricObject {
     name?: string;
@@ -130,4 +131,4 @@ declare module 'fabric' {
 
 // 2. Global Serialization Registration
 // This instructs Fabric.js to automatically include these keys when calling toObject() or toJSON()
-FabricObject.customProperties = ['name'];
+FabricObject.customProperties = ["name"];

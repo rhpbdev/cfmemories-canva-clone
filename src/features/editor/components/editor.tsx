@@ -1,43 +1,44 @@
-'use client';
+"use client";
 
-import { Canvas } from 'fabric';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Canvas } from "fabric";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   selectionDependentTools,
   type ActiveTool,
-} from '@/features/editor/types';
-import { Navbar } from '@/features/editor/components/navbar';
-import { Footer } from '@/features/editor/components/footer';
-import { Sidebar } from '@/features/editor/components/sidebar/sidebar';
-import { useEditor } from '@/features/editor/hooks/use-editor';
-import { Toolbar } from '@/features/editor/components/toolbar/toolbar';
-import { ShapeSidebar } from '@/features/editor/components/sidebar/shape-sidebar';
-import { FillColorSidebar } from '@/features/editor/components/sidebar/fill-color-sidebar';
+} from "@/features/editor/types";
+import { Navbar } from "@/features/editor/components/navbar";
+import { Footer } from "@/features/editor/components/footer";
+import { Sidebar } from "@/features/editor/components/sidebar/sidebar";
+import { useEditor } from "@/features/editor/hooks/use-editor";
+import { Toolbar } from "@/features/editor/components/toolbar/toolbar";
+import { ShapeSidebar } from "@/features/editor/components/sidebar/shape-sidebar";
+import { FillColorSidebar } from "@/features/editor/components/sidebar/fill-color-sidebar";
+import { StrokeColorSidebar } from "./sidebar/stroke-color-sidebar";
 export const Editor = () => {
-  const [activeTool, setActiveTool] = useState<ActiveTool>('select');
+  const [activeTool, setActiveTool] = useState<ActiveTool>("select");
 
   // Put inside useCallback to prevent unnecessary re-renders of the Sidebar component when activeTool changes.
   // We will use this later inside a useEffect so we need it to be memoized.
   const onChangeActiveTool = useCallback(
     (tool: ActiveTool) => {
       if (tool === activeTool) {
-        return setActiveTool('select');
+        return setActiveTool("select");
       }
 
-      if (tool === 'templates') {
+      if (tool === "templates") {
         // TODO: Open templates modal
       }
 
-      if (activeTool === 'templates') {
+      if (activeTool === "templates") {
         // TODO: Close templates modal
       }
 
-      if (tool === 'draw') {
+      if (tool === "draw") {
         // TODO: Enable drawing mode
       }
 
-      if (activeTool === 'draw') {
+      if (activeTool === "draw") {
         // TODO: Disable drawing mode
       }
 
@@ -48,7 +49,7 @@ export const Editor = () => {
 
   const onClearSelection = useCallback(() => {
     if (selectionDependentTools.includes(activeTool)) {
-      setActiveTool('select');
+      setActiveTool("select");
     }
   }, [activeTool]);
 
@@ -62,7 +63,7 @@ export const Editor = () => {
 
   // Initialize the Fabric.js canvas when the component mounts
   useEffect(() => {
-    console.log('Initializing canvas...');
+    console.log("Initializing canvas...");
     const canvas = new Canvas(canvasRef.current!, {
       controlsAboveOverlay: true,
       preserveObjectStacking: true,
@@ -92,6 +93,11 @@ export const Editor = () => {
           onChangeActiveTool={onChangeActiveTool}
         />
         <FillColorSidebar
+          editor={editor}
+          activeTool={activeTool}
+          onChangeActiveTool={onChangeActiveTool}
+        />
+        <StrokeColorSidebar
           editor={editor}
           activeTool={activeTool}
           onChangeActiveTool={onChangeActiveTool}

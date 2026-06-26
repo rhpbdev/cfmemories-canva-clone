@@ -7,8 +7,8 @@ import {
   Rect,
   Shadow,
   Triangle,
-} from 'fabric';
-import { useCallback, useMemo, useState } from 'react';
+} from "fabric";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   CIRCLE_OPTIONS,
@@ -21,12 +21,11 @@ import {
   TRIANGLE_OPTIONS,
   type BuildEditorProps,
   type Editor,
-} from '@/features/editor/types';
-import { isTextType } from '@/features/editor/utils';
-import { useAutoResize } from '@/features/editor/hooks/use-auto-resize';
-import { useCanvasEvents } from '@/features/editor/hooks/use-canvas-events';
-import { useSnapping } from './use-snapping';
-import useFabricSnapping from './use-fabric-snapping';
+} from "@/features/editor/types";
+import { isTextType } from "@/features/editor/utils";
+import { useAutoResize } from "@/features/editor/hooks/use-auto-resize";
+import { useCanvasEvents } from "@/features/editor/hooks/use-canvas-events";
+import { useAligningGuidelines } from "./use-aligning-guidelines";
 
 // 1. Build the editor object that will contain all the methods for manipulating the canvas. This object will be created once and memoized, so it doesn't cause unnecessary re-renders. Takes inspiration from the Fabric.js canvas API (fabric-react package / react-canvas).
 const buildEditor = ({
@@ -48,7 +47,7 @@ const buildEditor = ({
 }): Editor => {
   // Helper: finds the main canvas area (white background)
   const getWorkspace = () => {
-    return canvas.getObjects().find((object) => object.name === 'clip') as Rect;
+    return canvas.getObjects().find((object) => object.name === "clip") as Rect;
   };
 
   // Helper: Standard flow for adding new objects: 1. center → 2. add → 3. select → 4. render
@@ -77,10 +76,21 @@ const buildEditor = ({
         return fillColor;
       }
 
-      const value = selectedObject.get('fill') || fillColor;
+      const value = selectedObject.fill || fillColor;
 
       // Gradients & patterns are returned as an object, so we need to handle that case separately.
       // For now, we will just return the default fill color as a string.
+      return value as string;
+    },
+    getActiveStrokeColor: () => {
+      const selectedObject = selectedObjects[0];
+
+      if (!selectedObject) {
+        return strokeColor;
+      }
+
+      const value = selectedObject.stroke || strokeColor;
+
       return value as string;
     },
     changeFillColor: (value: string) => {
@@ -206,12 +216,11 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
   const [canvas, setCanvas] = useState<Canvas | null>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [selectedObjects, setSelectedObjects] = useState<FabricObject[]>([]);
-  const [guides, setGuides] = useState<FabricObject[]>([]);
 
   // Prepare initial settings for new objects
-  const [fillColor, setFillColor] = useState(FILL_COLOR);
-  const [strokeColor, setStrokeColor] = useState(STROKE_COLOR);
-  const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTH);
+  const [fillColor, setFillColor] = useState<string>(FILL_COLOR);
+  const [strokeColor, setStrokeColor] = useState<string>(STROKE_COLOR);
+  const [strokeWidth, setStrokeWidth] = useState<number>(STROKE_WIDTH);
 
   useAutoResize({
     canvas,
@@ -224,7 +233,7 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
     clearSelectionCallback,
   });
 
-  useFabricSnapping({
+  useAligningGuidelines({
     canvas,
   });
 
@@ -255,12 +264,12 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
       // Customize the appearance of the selection controls
       InteractiveFabricObject.ownDefaults = {
         ...InteractiveFabricObject.ownDefaults,
-        cornerColor: '#fff',
-        cornerStyle: 'circle',
+        cornerColor: "#fff",
+        cornerStyle: "circle",
         // cornerStrokeColor: '#9c9c9c',
         // borderColor: '#009ceb',
-        cornerStrokeColor: '#3b82f6',
-        borderColor: '#3b82f6',
+        cornerStrokeColor: "#3b82f6",
+        borderColor: "#3b82f6",
         borderScaleFactor: 2,
         transparentCorners: false,
         borderOpacityWhenMoving: 1,
@@ -271,12 +280,12 @@ export const useEditor = ({ clearSelectionCallback }: EditorHookProps) => {
       const initialWorkspace = new Rect({
         width: 500,
         height: 800,
-        name: 'clip',
-        fill: '#fff',
+        name: "clip",
+        fill: "#fff",
         selectable: false,
         hasControls: false,
         shadow: new Shadow({
-          color: 'rgba(0,0,0,0.8)',
+          color: "rgba(0,0,0,0.8)",
           blur: 5,
         }),
       });
